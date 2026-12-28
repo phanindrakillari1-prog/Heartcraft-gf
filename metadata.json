@@ -1,0 +1,6 @@
+{
+  "name": "Sorry Letter for Khyathi",
+  "description": "An interactive animated apology letter with a playful forgiveness question and shareable links.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

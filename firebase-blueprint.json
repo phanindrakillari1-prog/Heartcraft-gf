@@ -1,0 +1,108 @@
+{
+  "entities": {
+    "Letter": {
+      "title": "Apology Letter",
+      "description": "A customizable, shareable interactive apology letter readable by anyone with the link.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the signed-in creator, or 'public' when created without signing in.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recipientName": {
+          "type": "string",
+          "description": "Nickname or name of the person receiving the apology.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Name or nickname of the sender.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "title": {
+          "type": "string",
+          "description": "Opening headline shown above the teddy bear card.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "openingLine": {
+          "type": "string",
+          "description": "First typewriter line displayed on the opening slide.",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "letterBody": {
+          "type": "string",
+          "description": "Main heartfelt apology letter prose.",
+          "minLength": 1,
+          "maxLength": 1800
+        },
+        "promises": {
+          "type": "array",
+          "description": "Bounded list of up to 6 promises made to her."
+        },
+        "forgivenessQuestion": {
+          "type": "string",
+          "description": "Playful multiple-choice question displayed on the interactive finale.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "theme": {
+          "type": "string",
+          "description": "Pastel surface palette for the apology card.",
+          "enum": ["lavender", "blush", "cream"]
+        },
+        "responseChoice": {
+          "type": "string",
+          "description": "Recipient's selected forgiveness response.",
+          "enum": ["pending", "forgiven", "hug", "treat", "thinking"]
+        },
+        "responseNote": {
+          "type": "string",
+          "description": "Optional sweet reply message written by the recipient.",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the letter was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the letter was last updated."
+        },
+        "respondedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the recipient responded."
+        }
+      },
+      "required": [
+        "ownerId",
+        "recipientName",
+        "senderName",
+        "title",
+        "openingLine",
+        "letterBody",
+        "promises",
+        "forgivenessQuestion",
+        "theme",
+        "responseChoice",
+        "responseNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/letters/{letterId}": {
+      "schema": { "$ref": "#/entities/Letter" },
+      "description": "Shareable apology letters accessible by link ID without login."
+    }
+  }
+}

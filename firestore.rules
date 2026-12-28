@@ -1,0 +1,156 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 6 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidTheme(theme) {
+      return theme in ['lavender', 'blush', 'cream'];
+    }
+
+    function isValidResponseChoice(choice) {
+      return choice in ['pending', 'forgiven', 'hug', 'treat', 'thinking'];
+    }
+
+    function isValidPromises(promises) {
+      return promises is list
+        && promises.size() >= 1
+        && promises.size() <= 6
+        && promises[0] is string
+        && promises[0].size() >= 1
+        && promises[0].size() <= 140;
+    }
+
+    function isValidLetterFields(data) {
+      return data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.recipientName is string
+        && data.recipientName.size() >= 1
+        && data.recipientName.size() <= 60
+        && data.senderName is string
+        && data.senderName.size() >= 1
+        && data.senderName.size() <= 60
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 120
+        && data.openingLine is string
+        && data.openingLine.size() >= 1
+        && data.openingLine.size() <= 300
+        && data.letterBody is string
+        && data.letterBody.size() >= 1
+        && data.letterBody.size() <= 1800
+        && isValidPromises(data.promises)
+        && data.forgivenessQuestion is string
+        && data.forgivenessQuestion.size() >= 1
+        && data.forgivenessQuestion.size() <= 160
+        && isValidTheme(data.theme)
+        && isValidResponseChoice(data.responseChoice)
+        && data.responseNote is string
+        && data.responseNote.size() <= 400
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLetterCreate(data) {
+      let requiredKeys = [
+        'ownerId', 'recipientName', 'senderName', 'title',
+        'openingLine', 'letterBody', 'promises', 'forgivenessQuestion',
+        'theme', 'responseChoice', 'responseNote', 'createdAt', 'updatedAt'
+      ];
+      return data.keys().hasAll(requiredKeys)
+        && data.keys().hasOnly(requiredKeys)
+        && isValidLetterFields(data)
+        && data.responseChoice == 'pending'
+        && data.responseNote == ''
+        && data.createdAt == request.time
+        && data.updatedAt == request.time
+        && (
+          (isSignedIn() && data.ownerId == request.auth.uid)
+          || (!isSignedIn() && data.ownerId == 'public')
+        );
+    }
+
+    function isValidLetterUpdate(data) {
+      let allowedKeys = [
+        'ownerId', 'recipientName', 'senderName', 'title',
+        'openingLine', 'letterBody', 'promises', 'forgivenessQuestion',
+        'theme', 'responseChoice', 'responseNote', 'createdAt', 'updatedAt', 'respondedAt'
+      ];
+      return data.keys().hasAll([
+          'ownerId', 'recipientName', 'senderName', 'title',
+          'openingLine', 'letterBody', 'promises', 'forgivenessQuestion',
+          'theme', 'responseChoice', 'responseNote', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly(allowedKeys)
+        && isValidLetterFields(data)
+        && (!('respondedAt' in data) || data.respondedAt is timestamp)
+        && data.ownerId == existing().ownerId
+        && data.createdAt == existing().createdAt
+        && data.updatedAt == request.time;
+    }
+
+    function isOwnerEditAction() {
+      return isVerifiedUser()
+        && existing().ownerId == request.auth.uid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'recipientName', 'senderName', 'title', 'openingLine',
+          'letterBody', 'promises', 'forgivenessQuestion', 'theme', 'updatedAt'
+        ]);
+    }
+
+    function isRecipientResponseAction() {
+      return existing().responseChoice != 'forgiven'
+        && incoming().responseChoice in ['forgiven', 'hug', 'treat', 'thinking']
+        && incoming().respondedAt is timestamp
+        && incoming().respondedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'responseChoice', 'responseNote', 'respondedAt', 'updatedAt'
+        ]);
+    }
+
+    match /letters/{letterId} {
+      // Anyone holding the exact unguessable link ID can open the apology letter.
+      allow get: if isValidId(letterId);
+
+      // Listing is strictly restricted to signed-in owners querying their own letters.
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+
+      // Anyone can create a shareable apology letter with strict schema validation.
+      allow create: if isValidId(letterId) && isValidLetterCreate(incoming());
+
+      // Action-based update: either verified owner edits content OR recipient submits forgiveness reply.
+      allow update: if isValidId(letterId)
+        && isValidLetterUpdate(incoming())
+        && (isOwnerEditAction() || isRecipientResponseAction());
+
+      // Only the verified creator who owns the letter can delete it.
+      allow delete: if isValidId(letterId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}

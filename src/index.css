@@ -1,0 +1,181 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-serif);
+}
+
+/* Gentle ambient floating drift for background charms */
+@keyframes float-soft {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(4deg);
+  }
+}
+
+@keyframes float-soft-alt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) rotate(-5deg);
+  }
+}
+
+@keyframes teddy-breathe {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0) scale(1.015);
+  }
+}
+
+@keyframes teddy-cheer {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  20% {
+    transform: translate3d(0, -14px, 0) rotate(-3deg) scale(1.04);
+  }
+  40% {
+    transform: translate3d(0, 0, 0) rotate(2deg) scale(0.99);
+  }
+  60% {
+    transform: translate3d(0, -10px, 0) rotate(3deg) scale(1.03);
+  }
+  80% {
+    transform: translate3d(0, 0, 0) rotate(-1deg) scale(1);
+  }
+}
+
+@keyframes cursor-blink {
+  0%, 48% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -24px, 0) scale(0.6) rotate(0deg);
+  }
+  12% {
+    opacity: 1;
+    transform: translate3d(var(--drift-x-mid), 15vh, 0) scale(1) rotate(var(--spin-mid));
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift-x-end), 92vh, 0) scale(0.85) rotate(var(--spin-end));
+  }
+}
+
+@keyframes heart-pop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.2);
+  }
+  25% {
+    opacity: 1;
+    transform: translate3d(calc(var(--burst-x) * 0.65), calc(var(--burst-y) * 0.65), 0) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--burst-x), var(--burst-y), 0) scale(0.75);
+  }
+}
+
+@keyframes card-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes pulse-gentle {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+.animate-float-soft {
+  animation: float-soft 5.5s ease-in-out infinite;
+}
+
+.animate-float-soft-alt {
+  animation: float-soft-alt 6.8s ease-in-out infinite;
+}
+
+.animate-teddy-breathe {
+  animation: teddy-breathe 4.2s ease-in-out infinite;
+}
+
+.animate-teddy-cheer {
+  animation: teddy-cheer 1.6s ease-in-out infinite;
+}
+
+.animate-cursor-blink {
+  animation: cursor-blink 0.9s step-end infinite;
+}
+
+.animate-card-enter {
+  animation: card-enter 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-pulse-gentle {
+  animation: pulse-gentle 2.4s ease-in-out infinite;
+}
+
+.animate-confetti-fall {
+  animation: confetti-fall var(--duration) cubic-bezier(0.2, 0.65, 0.3, 1) var(--delay) forwards;
+}
+
+.animate-heart-pop {
+  animation: heart-pop 1.15s cubic-bezier(0.16, 1, 0.3, 1) var(--delay) forwards;
+}
+
+/* Smooth blend for studio lavender bear illustrations against the card surface */
+.teddy-blend {
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-soft,
+  .animate-float-soft-alt,
+  .animate-teddy-breathe,
+  .animate-teddy-cheer,
+  .animate-pulse-gentle,
+  .animate-confetti-fall,
+  .animate-heart-pop,
+  .animate-card-enter {
+    animation: none !important;
+  }
+}
